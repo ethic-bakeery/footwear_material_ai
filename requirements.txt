@@ -1,0 +1,47 @@
+# Django>=4.2
+# python-dotenv
+
+# # Optional but useful
+# pillow
+# numpy
+# pandas
+# scikit-learn
+# opencv-python
+
+
+# FDDI Material Identifier - Minimal Requirements
+# For basic installation without ML/development tools
+# Python 3.10+ required
+
+# Core Framework
+Django==4.2.11
+
+# Image Processing
+Pillow
+
+# File Processing
+openpyxl
+tensorflow
+
+# Utilities
+python-dateutil==2.9.0.post0
+pytz==2024.1
+
+# Production Server (optional)
+gunicorn==21.2.0
+whitenoise==6.6.0
+scikit-learn==1.4.1.post1
+numpy==1.26.4
+# ==============================================================================
+# NOTE: This minimal installation will work for:
+# - User authentication
+# - Material database
+# - Property-based search
+# - File uploads
+# - History tracking
+# 
+# For IMAGE SEARCH (CNN), you must install:
+#   pip install tensorflow==2.15.0 numpy==1.26.4 scikit-learn==1.4.1.post1
+# 
+# For FULL FEATURES, use requirements.txt (full version)
+# ==============================================================================

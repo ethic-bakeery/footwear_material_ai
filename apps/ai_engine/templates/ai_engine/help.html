@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help Guide - FDDI Material Identifier System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#366092',
+                        secondary: '#4A90E2',
+                        accent: '#63B3ED',
+                        success: '#48BB78',
+                        warning: '#ECC94B',
+                        danger: '#F56565',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 min-h-screen">
+    
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="{% url 'core:dashboard' %}" class="flex items-center">
+                        <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                            <i class="fas fa-question-circle text-white text-lg"></i>
+                        </div>
+                        <span class="ml-3 text-xl font-bold text-gray-800 hidden sm:block">Help Guide</span>
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="{% url 'core:dashboard' %}" class="text-sm text-gray-600 hover:text-primary transition hidden sm:block">
+                        <i class="fas fa-home mr-1"></i> Back to Dashboard
+                    </a>
+                    <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                        <span class="text-white text-sm font-semibold">{{ user.username|first|upper }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold text-gray-900 mb-4">FDDI Material Identifier System</h1>
+                <p class="text-xl text-gray-600">Complete User Guide & Help Documentation</p>
+            </div>
+            
+            <!-- Quick Navigation -->
+            <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <i class="fas fa-compass text-primary mr-3"></i>
+                    Quick Navigation
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <a href="#overview" class="p-4 bg-gray-50 rounded-lg hover:bg-primary hover:text-white transition group">
+                        <i class="fas fa-info-circle text-primary group-hover:text-white text-lg mb-2"></i>
+                        <h3 class="font-semibold">System Overview</h3>
+                        <p class="text-sm mt-1 group-hover:text-white/90">Learn about the system</p>
+                    </a>
+                    <a href="#material-search" class="p-4 bg-gray-50 rounded-lg hover:bg-primary hover:text-white transition group">
+                        <i class="fas fa-search text-primary group-hover:text-white text-lg mb-2"></i>
+                        <h3 class="font-semibold">Material Search</h3>
+                        <p class="text-sm mt-1 group-hover:text-white/90">Search by properties</p>
+                    </a>
+                    <a href="#image-upload" class="p-4 bg-gray-50 rounded-lg hover:bg-primary hover:text-white transition group">
+                        <i class="fas fa-image text-primary group-hover:text-white text-lg mb-2"></i>
+                        <h3 class="font-semibold">Image Upload</h3>
+                        <p class="text-sm mt-1 group-hover:text-white/90">Upload material images</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-12">
+            
+            <!-- Section 1: System Overview -->
+            <section id="overview" class="bg-white rounded-xl shadow-md overflow-hidden">
+                <div class="bg-primary px-6 py-4">
+                    <h2 class="text-2xl font-bold text-white flex items-center">
+                        <i class="fas fa-info-circle mr-3"></i>
+                        1. System Overview
+                    </h2>
+                </div>
+                <div class="p-6">
+                    <div class="prose max-w-none">
+                        <h3 class="text-xl font-bold text-gray-900 mb-4">AI-Powered Material Identification</h3>
+                        <p class="text-gray-700 mb-6">
+                            The FDDI Material Identifier System uses advanced artificial intelligence to identify footwear materials and provide design recommendations. The system accepts two types of inputs:
+                        </p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                            <div class="border border-gray-200 rounded-lg p-6">
+                                <div class="text-center mb-4">
+                                    <i class="fas fa-image text-4xl text-primary mb-3"></i>
+                                    <h4 class="font-bold text-gray-900">Image Analysis</h4>
+                                </div>
+                                <ul class="space-y-2">
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-success mt-1 mr-2"></i>
+                                        <span>Upload photographs of material surface texture</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-success mt-1 mr-2"></i>
+                                        <span>Uses Convolutional Neural Network (CNN) with ResNet-50</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-success mt-1 mr-2"></i>
+                                        <span>Provides material identification with confidence percentage</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <div class="border border-gray-200 rounded-lg p-6">
+                                <div class="text-center mb-4">
+                                    <i class="fas fa-calculator text-4xl text-primary mb-3"></i>
+                                    <h4 class="font-bold text-gray-900">Property Analysis</h4>
+                                </div>
+                                <ul class="space-y-2">
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-success mt-1 mr-2"></i>
+                                        <span>Input numerical test data (thickness, strength, etc.)</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-success mt-1 mr-2"></i>
+                                        <span>Uses rule-based similarity matching</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-success mt-1 mr-2"></i>
+                                        <span>Compares against validated reference database</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <h4 class="text-lg font-bold text-gray-900 mb-3">Key Features:</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <div class="flex items-start">
+                                <i class="fas fa-check text-success mt-1 mr-3"></i>
+                                <div>
+                                    <strong>Material Identification</strong>
+                                    <p class="text-gray-600 text-sm">Identifies materials with confidence scores</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <i class="fas fa-check text-success mt-1 mr-3"></i>
+                                <div>
+                                    <strong>Suitability Recommendations</strong>
+                                    <p class="text-gray-600 text-sm">Suggests appropriate shoe components</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <i class="fas fa-check text-success mt-1 mr-3"></i>
+                                <div>
+                                    <strong>Technical Property Comparisons</strong>
+                                    <p class="text-gray-600 text-sm">Compares mechanical and physical properties</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <i class="fas fa-check text-success mt-1 mr-3"></i>
+                                <div>
+                                    <strong>Design Warnings & Alternatives</strong>
+                                    <p class="text-gray-600 text-sm">Alerts about unsuitable materials</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: Material Library -->
+            <section id="material-library" class="bg-white rounded-xl shadow-md overflow-hidden">
+                <div class="bg-secondary px-6 py-4">
+                    <h2 class="text-2xl font-bold text-white flex items-center">
+                        <i class="fas fa-book mr-3"></i>
+                        2. Material Library & Search
+                    </h2>
+                </div>
+                <div class="p-6">
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-gray-900 mb-4">Accessing the Material Library</h3>
+                        <p class="text-gray-700 mb-4">
+                            The Material Library contains comprehensive data on footwear materials collected from authoritative industry sources including:
+                        </p>
+                        
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                            <div class="text-center p-4 bg-gray-50 rounded-lg">
+                                <i class="fas fa-globe-americas text-primary text-2xl mb-2"></i>
+                                <p class="text-sm font-medium">ISO Standards</p>
+                            </div>
+                            <div class="text-center p-4 bg-gray-50 rounded-lg">
+                                <i class="fas fa-flask text-primary text-2xl mb-2"></i>
+                                <p class="text-sm font-medium">BIS Standards</p>
+                            </div>
+                            <div class="text-center p-4 bg-gray-50 rounded-lg">
+                                <i class="fas fa-file-contract text-primary text-2xl mb-2"></i>
+                                <p class="text-sm font-medium">SATRA Standards</p>
+                            </div>
+                            <div class="text-center p-4 bg-gray-50 rounded-lg">
+                                <i class="fas fa-graduation-cap text-primary text-2xl mb-2"></i>
+                                <p class="text-sm font-medium">FDDI Research</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="material-search" class="mb-8">
+                        <h3 class="text-xl font-bold text-gray-900 mb-4">Searching by Material Properties</h3>
+                        
+                        <div class="bg-blue-50 border-l-4 border-primary p-4 mb-6">
+                            <h4 class="font-bold text-gray-900 mb-2">Step-by-Step Guide:</h4>
+                            <ol class="list-decimal list-inside space-y-2">
+                                <li class="text-gray-700">Navigate to <strong>Material Library</strong> from the dashboard</li>
+                                <li class="text-gray-700">Use the search filters to specify your requirements</li>
+                                <li class="text-gray-700">Click "View Details" on any material to see complete specifications</li>
+                                <li class="text-gray-700">Save frequently used materials to your favorites</li>
+                            </ol>
+                        </div>
+                        
+                        <h4 class="text-lg font-bold text-gray-900 mb-3">Available Search Filters:</h4>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Filter</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Example Values</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    <tr>
+                                        <td class="px-4 py-3 text-sm font-medium text-gray-900">Material Name</td>
+                                        <td class="px-4 py-3 text-sm text-gray-600">Search by material name or description</td>
+                                        <td class="px-4 py-3 text-sm text-gray-600">"Full grain leather", "Nylon mesh"</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-3 text-sm font-medium text-gray-900">Category</td>
+                                        <td class="px-4 py-3 text-sm text-gray-600">Filter by material type</td>
+                                        <td class="px-4 py-3 text-sm text-gray-600">Leather, Fabric, Synthetic, Rubber, Foam</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-3 text-sm font-medium text-gray-900">Tensile Strength</td>
+                                        <td class="px-4 py-3 text-sm text-gray-600">Minimum tensile strength requirement</td>
+                                        <td class="px-4 py-3 text-sm text-gray-600">≥ 15 N/mm²</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-3 text-sm font-medium text-gray-900">Cost per m²</td>
+                                        <td class="px-4 py-3 text-sm text-gray-600">Maximum cost threshold</td>
+                                        <td class="px-4 py-3 text-sm text-gray-600">≤ $50/m²</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-3 text-sm font-medium text-gray-900">Eco-Friendly</td>
+                                        <td class="px-4 py-3 text-sm text-gray-600">Sustainable materials only</td>
+                                        <td class="px-4 py-3 text-sm text-gray-600">Yes/No</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-8">
+                        <h4 class="text-lg font-bold text-gray-900 mb-3">Property-Based Matching Explained</h4>
+                        <p class="text-gray-700 mb-4">
+                            When you input material properties, the system compares them against our reference database using a sophisticated matching algorithm:
+                        </p>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center mr-3">
+                                    <span class="text-white font-bold">1</span>
+                                </div>
+                                <div>
+                                    <h5 class="font-bold text-gray-900">Property Comparison</h5>
+                                    <p class="text-gray-600 text-sm">Each input property is compared to reference material ranges</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center mr-3">
+                                    <span class="text-white font-bold">2</span>
+                                </div>
+                                <div>
+                                    <h5 class="font-bold text-gray-900">Importance Weighting</h5>
+                                    <p class="text-gray-600 text-sm">Critical properties like tensile strength are weighted higher</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center mr-3">
+                                    <span class="text-white font-bold">3</span>
+                                </div>
+                                <div>
+                                    <h5 class="font-bold text-gray-900">Match Score Calculation</h5>
+                                    <p class="text-gray-600 text-sm">Overall match percentage calculated for each reference material</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center mr-3">
+                                    <span class="text-white font-bold">4</span>
+                                </div>
+                                <div>
+                                    <h5 class="font-bold text-gray-900">Ranking & Recommendations</h5>
+                                    <p class="text-gray-600 text-sm">Top 5 matching materials displayed with suitability ratings</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 3: Image Upload -->
+            <section id="image-upload" class="bg-white rounded-xl shadow-md overflow-hidden">
+                <div class="bg-accent px-6 py-4">
+                    <h2 class="text-2xl font-bold text-white flex items-center">
+                        <i class="fas fa-image mr-3"></i>
+                        3. Image Upload & Analysis
+                    </h2>
+                </div>
+                <div class="p-6">
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-gray-900 mb-4">How to Upload Material Images</h3>
+                        
+                        <div class="bg-yellow-50 border-l-4 border-warning p-4 mb-6">
+                            <h4 class="font-bold text-gray-900 mb-2">Important Guidelines:</h4>
+                            <ul class="list-disc list-inside space-y-1">
+                                <li class="text-gray-700">Use high-resolution images (minimum 224x224 pixels)</li>
+                                <li class="text-gray-700">Ensure consistent, diffused lighting</li>
+                                <li class="text-gray-700">Use neutral, non-reflective backgrounds</li>
+                                <li class="text-gray-700">Capture surface texture clearly</li>
+                                <li class="text-gray-700">Avoid shadows and reflections</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                            <div class="border border-green-200 rounded-lg p-6 bg-green-50">
+                                <h4 class="font-bold text-gray-900 mb-3 flex items-center">
+                                    <i class="fas fa-check-circle text-success mr-2"></i>
+                                    Recommended
+                                </h4>
+                                <ul class="space-y-2">
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check text-success mt-1 mr-2"></i>
+                                        <span>Natural diffused daylight</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check text-success mt-1 mr-2"></i>
+                                        <span>Flat, stable surface</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check text-success mt-1 mr-2"></i>
+                                        <span>Close-up of texture</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check text-success mt-1 mr-2"></i>
+                                        <span>Multiple angles if possible</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <div class="border border-red-200 rounded-lg p-6 bg-red-50">
+                                <h4 class="font-bold text-gray-900 mb-3 flex items-center">
+                                    <i class="fas fa-times-circle text-danger mr-2"></i>
+                                    Not Recommended
+                                </h4>
+                                <ul class="space-y-2">
+                                    <li class="flex items-start">
+                                        <i class="fas fa-times text-danger mt-1 mr-2"></i>
+                                        <span>Direct flash or harsh lighting</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-times text-danger mt-1 mr-2"></i>
+                                        <span>Busy or patterned backgrounds</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-times text-danger mt-1 mr-2"></i>
+                                        <span>Blurry or low-resolution images</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-times text-danger mt-1 mr-2"></i>
+                                        <span>Mixed materials in one image</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-8">
+                        <h4 class="text-lg font-bold text-gray-900 mb-3">Image Analysis Technology</h4>
+                        <p class="text-gray-700 mb-4">
+                            Our system uses a Convolutional Neural Network (CNN) based on ResNet-50 architecture to analyze material textures:
+                        </p>
+                        
+                        <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                            <h5 class="font-bold text-gray-900 mb-3">Technical Process:</h5>
+                            <div class="space-y-4">
+                                <div>
+                                    <h6 class="font-medium text-gray-900">1. Image Preprocessing</h6>
+                                    <p class="text-gray-600 text-sm">Images resized to 224x224 pixels, normalized, and enhanced</p>
+                                </div>
+                                <div>
+                                    <h6 class="font-medium text-gray-900">2. Feature Extraction</h6>
+                                    <p class="text-gray-600 text-sm">CNN extracts texture patterns, colors, and surface characteristics</p>
+                                </div>
+                                <div>
+                                    <h6 class="font-medium text-gray-900">3. Classification</h6>
+                                    <p class="text-gray-600 text-sm">Material category predicted with confidence score</p>
+                                </div>
+                                <div>
+                                    <h6 class="font-medium text-gray-900">4. Results</h6>
+                                    <p class="text-gray-600 text-sm">Top 3 matches displayed with suitability recommendations</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 class="text-lg font-bold text-gray-900 mb-3">Supported Image Formats</h4>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="text-center p-4 border border-gray-200 rounded-lg">
+                                <i class="fas fa-file-image text-primary text-2xl mb-2"></i>
+                                <p class="font-medium">JPEG</p>
+                                <p class="text-sm text-gray-600">.jpg, .jpeg</p>
+                            </div>
+                            <div class="text-center p-4 border border-gray-200 rounded-lg">
+                                <i class="fas fa-file-image text-primary text-2xl mb-2"></i>
+                                <p class="font-medium">PNG</p>
+                                <p class="text-sm text-gray-600">.png</p>
+                            </div>
+                            <div class="text-center p-4 border border-gray-200 rounded-lg">
+                                <i class="fas fa-file-image text-primary text-2xl mb-2"></i>
+                                <p class="font-medium">WebP</p>
+                                <p class="text-sm text-gray-600">.webp</p>
+                            </div>
+                            <div class="text-center p-4 border border-gray-200 rounded-lg">
+                                <i class="fas fa-file-image text-primary text-2xl mb-2"></i>
+                                <p class="font-medium">TIFF</p>
+                                <p class="text-sm text-gray-600">.tiff, .tif</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 4: Understanding Results -->
+            <section id="understanding-results" class="bg-white rounded-xl shadow-md overflow-hidden">
+                <div class="bg-success px-6 py-4">
+                    <h2 class="text-2xl font-bold text-white flex items-center">
+                        <i class="fas fa-chart-bar mr-3"></i>
+                        4. Understanding Results & Recommendations
+                    </h2>
+                </div>
+                <div class="p-6">
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-gray-900 mb-4">Interpreting Suitability Ratings</h3>
+                        <p class="text-gray-700 mb-6">
+                            Each material recommendation includes a suitability rating that indicates how appropriate the material is for your specific application:
+                        </p>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-center p-4 rounded-lg border border-green-200 bg-green-50">
+                                <div class="w-12 h-12 bg-success rounded-lg flex items-center justify-center mr-4">
+                                    <span class="text-white font-bold">90-100%</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-900">IDEAL</h4>
+                                    <p class="text-gray-600">Perfect choice for the application. Meets all requirements and performs excellently.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center p-4 rounded-lg border border-blue-200 bg-blue-50">
+                                <div class="w-12 h-12 bg-secondary rounded-lg flex items-center justify-center mr-4">
+                                    <span class="text-white font-bold">70-89%</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-900">SUITABLE</h4>
+                                    <p class="text-gray-600">Good option that meets most requirements with satisfactory performance.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center p-4 rounded-lg border border-yellow-200 bg-yellow-50">
+                                <div class="w-12 h-12 bg-warning rounded-lg flex items-center justify-center mr-4">
+                                    <span class="text-white font-bold">50-69%</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-900">ACCEPTABLE</h4>
+                                    <p class="text-gray-600">Works but not optimal. Consider trade-offs and limitations.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center p-4 rounded-lg border border-orange-200 bg-orange-50">
+                                <div class="w-12 h-12 bg-orange-500 rounded-lg flex items-center justify-center mr-4">
+                                    <span class="text-white font-bold">30-49%</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-900">NOT RECOMMENDED</h4>
+                                    <p class="text-gray-600">Poor choice with significant limitations. High risk of failure.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center p-4 rounded-lg border border-red-200 bg-red-50">
+                                <div class="w-12 h-12 bg-danger rounded-lg flex items-center justify-center mr-4">
+                                    <span class="text-white font-bold">0-29%</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-900">NEVER USE</h4>
+                                    <p class="text-gray-600">Will definitely fail. Alternative materials strongly recommended.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-4">Result Components</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="border border-gray-200 rounded-lg p-6">
+                                <div class="text-primary text-2xl mb-3">
+                                    <i class="fas fa-percentage"></i>
+                                </div>
+                                <h4 class="font-bold text-gray-900 mb-2">Confidence Score</h4>
+                                <p class="text-gray-600">Indicates how confident the AI is in the material identification. Higher scores mean more reliable results.</p>
+                            </div>
+                            
+                            <div class="border border-gray-200 rounded-lg p-6">
+                                <div class="text-primary text-2xl mb-3">
+                                    <i class="fas fa-shoe-prints"></i>
+                                </div>
+                                <h4 class="font-bold text-gray-900 mb-2">Component Recommendations</h4>
+                                <p class="text-gray-600">Suggests which footwear components (upper, lining, sole) the material is best suited for.</p>
+                            </div>
+                            
+                            <div class="border border-gray-200 rounded-lg p-6">
+                                <div class="text-primary text-2xl mb-3">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <h4 class="font-bold text-gray-900 mb-2">Design Warnings</h4>
+                                <p class="text-gray-600">Highlights potential issues like poor durability, comfort concerns, or manufacturing challenges.</p>
+                            </div>
+                            
+                            <div class="border border-gray-200 rounded-lg p-6">
+                                <div class="text-primary text-2xl mb-3">
+                                    <i class="fas fa-exchange-alt"></i>
+                                </div>
+                                <h4 class="font-bold text-gray-900 mb-2">Alternative Materials</h4>
+                                <p class="text-gray-600">Provides alternative materials with similar properties but better suitability for your needs.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 5: Best Practices -->
+            <section id="best-practices" class="bg-white rounded-xl shadow-md overflow-hidden">
+                <div class="bg-warning px-6 py-4">
+                    <h2 class="text-2xl font-bold text-white flex items-center">
+                        <i class="fas fa-lightbulb mr-3"></i>
+                        5. Best Practices & Tips
+                    </h2>
+                </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-4">For Property Search</h3>
+                            <ul class="space-y-3">
+                                <li class="flex items-start">
+                                    <div class="flex-shrink-0 w-6 h-6 bg-primary rounded-full flex items-center justify-center mr-3 mt-1">
+                                        <i class="fas fa-check text-white text-xs"></i>
+                                    </div>
+                                    <span class="text-gray-700">Always provide the most accurate test data available</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <div class="flex-shrink-0 w-6 h-6 bg-primary rounded-full flex items-center justify-center mr-3 mt-1">
+                                        <i class="fas fa-check text-white text-xs"></i>
+                                    </div>
+                                    <span class="text-gray-700">Use multiple properties for more accurate matching</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <div class="flex-shrink-0 w-6 h-6 bg-primary rounded-full flex items-center justify-center mr-3 mt-1">
+                                        <i class="fas fa-check text-white text-xs"></i>
+                                    </div>
+                                    <span class="text-gray-700">Check both tensile strength and elongation together</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <div class="flex-shrink-0 w-6 h-6 bg-primary rounded-full flex items-center justify-center mr-3 mt-1">
+                                        <i class="fas fa-check text-white text-xs"></i>
+                                    </div>
+                                    <span class="text-gray-700">Consider sustainability requirements early in selection</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-4">For Image Upload</h3>
+                            <ul class="space-y-3">
+                                <li class="flex items-start">
+                                    <div class="flex-shrink-0 w-6 h-6 bg-primary rounded-full flex items-center justify-center mr-3 mt-1">
+                                        <i class="fas fa-check text-white text-xs"></i>
+                                    </div>
+                                    <span class="text-gray-700">Clean the material surface before photographing</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <div class="flex-shrink-0 w-6 h-6 bg-primary rounded-full flex items-center justify-center mr-3 mt-1">
+                                        <i class="fas fa-check text-white text-xs"></i>
+                                    </div>
+                                    <span class="text-gray-700">Include a scale reference when possible</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <div class="flex-shrink-0 w-6 h-6 bg-primary rounded-full flex items-center justify-center mr-3 mt-1">
+                                        <i class="fas fa-check text-white text-xs"></i>
+                                    </div>
+                                    <span class="text-gray-700">Take multiple photos from different angles</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <div class="flex-shrink-0 w-6 h-6 bg-primary rounded-full flex items-center justify-center mr-3 mt-1">
+                                        <i class="fas fa-check text-white text-xs"></i>
+                                    </div>
+                                    <span class="text-gray-700">Upload the clearest, most focused image</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 p-6 bg-gray-50 rounded-lg">
+                        <h3 class="text-lg font-bold text-gray-900 mb-3">Pro Tips for Better Results</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="font-medium text-gray-900 mb-1">Combined Analysis</h4>
+                                <p class="text-gray-600 text-sm">For best results, use both image upload and property input together. This provides the system with maximum information for accurate identification.</p>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-900 mb-1">Material Favorites</h4>
+                                <p class="text-gray-600 text-sm">Save frequently used materials to your favorites for quick access and comparison.</p>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-900 mb-1">Export Results</h4>
+                                <p class="text-gray-600 text-sm">Export your results for reporting or inclusion in design documentation.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 6: Frequently Asked Questions -->
+            <section id="faq" class="bg-white rounded-xl shadow-md overflow-hidden">
+                <div class="bg-danger px-6 py-4">
+                    <h2 class="text-2xl font-bold text-white flex items-center">
+                        <i class="fas fa-question mr-3"></i>
+                        6. Frequently Asked Questions
+                    </h2>
+                </div>
+                <div class="p-6">
+                    <div class="space-y-6">
+                        <div>
+                            <h4 class="font-bold text-gray-900 mb-2">Q: How accurate is the material identification?</h4>
+                            <p class="text-gray-600 pl-4">The system achieves 85-95% accuracy when provided with clear images or accurate property data. Accuracy improves when both input methods are used together.</p>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-bold text-gray-900 mb-2">Q: What if my material isn't in the database?</h4>
+                            <p class="text-gray-600 pl-4">The system will show the closest matches. You can also contact support to request adding new materials to the database.</p>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-bold text-gray-900 mb-2">Q: Can I use the system for non-footwear materials?</h4>
+                            <p class="text-gray-600 pl-4">While optimized for footwear, the system can identify many common materials used in fashion, upholstery, and accessories.</p>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-bold text-gray-900 mb-2">Q: How often is the database updated?</h4>
+                            <p class="text-gray-600 pl-4">The database is updated quarterly with new materials, test data, and industry standards.</p>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-bold text-gray-900 mb-2">Q: Is there a mobile app version?</h4>
+                            <p class="text-gray-600 pl-4">The web application is fully responsive and works on mobile devices. A dedicated mobile app is planned for future release.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 p-6 bg-primary text-white rounded-lg">
+                        <h3 class="text-xl font-bold mb-3">Need More Help?</h3>
+                        <p class="mb-4">Contact our support team for assistance:</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="text-center">
+                                <i class="fas fa-envelope text-2xl mb-2"></i>
+                                <p class="font-medium">Email</p>
+                                <p class="text-sm opacity-90">support@fddi.edu</p>
+                            </div>
+                            <div class="text-center">
+                                <i class="fas fa-phone text-2xl mb-2"></i>
+                                <p class="font-medium">Phone</p>
+                                <p class="text-sm opacity-90">+91-XXX-XXXXXXX</p>
+                            </div>
+                            <div class="text-center">
+                                <i class="fas fa-comments text-2xl mb-2"></i>
+                                <p class="font-medium">Live Chat</p>
+                                <p class="text-sm opacity-90">Available 9AM-6PM IST</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h4 class="font-bold text-gray-900 mb-3">About This System</h4>
+                    <p class="text-gray-600 text-sm">
+                        The FDDI Material Identifier System combines AI technology with footwear engineering expertise to help designers and manufacturers make informed material selections.
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold text-gray-900 mb-3">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="{% url 'materials:list' %}" class="text-primary hover:text-secondary transition text-sm">Material Library</a></li>
+                        <li><a href="{% url 'users:favorites' %}" class="text-primary hover:text-secondary transition text-sm">My Favorites</a></li>
+                        <li><a href="#" class="text-primary hover:text-secondary transition text-sm">Image Analysis Tool</a></li>
+                        <li><a href="#" class="text-primary hover:text-secondary transition text-sm">Property Search Tool</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold text-gray-900 mb-3">Documentation</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-primary hover:text-secondary transition text-sm">User Manual (PDF)</a></li>
+                        <li><a href="#" class="text-primary hover:text-secondary transition text-sm">Video Tutorials</a></li>
+                        <li><a href="#" class="text-primary hover:text-secondary transition text-sm">API Documentation</a></li>
+                        <li><a href="#" class="text-primary hover:text-secondary transition text-sm">Release Notes</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="mt-8 pt-8 border-t border-gray-200 text-center text-gray-600 text-sm">
+                <p>© 2024 FDDI Material Identifier System. All rights reserved. Version 1.0</p>
+                <p class="mt-1">This system is based on proprietary AI technology and validated footwear engineering principles.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button onclick="scrollToTop()" 
+            id="backToTop"
+            class="fixed bottom-6 right-6 w-12 h-12 bg-primary text-white rounded-full shadow-lg hover:bg-secondary transition hidden">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <script>
+        // Back to top button
+        const backToTopButton = document.getElementById('backToTop');
+        
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTopButton.classList.remove('hidden');
+            } else {
+                backToTopButton.classList.add('hidden');
+            }
+        });
+        
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 20,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // Print functionality
+        function printGuide() {
+            window.print();
+        }
+    </script>
+</body>
+</html>

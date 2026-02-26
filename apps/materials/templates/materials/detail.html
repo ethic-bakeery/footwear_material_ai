@@ -1,0 +1,905 @@
+<!-- apps/materials/templates/materials/detail.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ material.material_name }} - FDDI Material Identifier</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#366092',
+                        secondary: '#4A90E2',
+                        accent: '#63B3ED',
+                        success: '#48BB78',
+                        warning: '#ECC94B',
+                        danger: '#F56565',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Tooltip for reference links */
+        .ref-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 9999px;
+            background-color: #e2ecf6;
+            color: #366092;
+            font-size: 10px;
+            text-decoration: none;
+            vertical-align: middle;
+            margin-left: 6px;
+            transition: background-color 0.2s, color 0.2s;
+            position: relative;
+        }
+        .ref-link:hover {
+            background-color: #366092;
+            color: #ffffff;
+        }
+        .ref-link::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: calc(100% + 6px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f2937;
+            color: #fff;
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s;
+            z-index: 50;
+        }
+        .ref-link:hover::after {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="{% url 'core:dashboard' %}" class="flex items-center">
+                        <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                            <i class="fas fa-layer-group text-white text-lg"></i>
+                        </div>
+                        <span class="ml-3 text-xl font-bold text-gray-800 hidden sm:block">Material Details</span>
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="{% url 'materials:list' %}"
+                       class="text-sm text-gray-600 hover:text-primary transition hidden sm:block">
+                        <i class="fas fa-arrow-left mr-1"></i> Back to Library
+                    </a>
+                    <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                        <span class="text-white text-sm font-semibold">{{ user.username|first|upper }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Breadcrumb -->
+        <nav class="mb-6">
+            <ol class="flex items-center space-x-2 text-sm text-gray-600">
+                <li><a href="{% url 'core:dashboard' %}" class="hover:text-primary transition">Dashboard</a></li>
+                <li><i class="fas fa-chevron-right"></i></li>
+                <li><a href="{% url 'materials:list' %}" class="hover:text-primary transition">Material Library</a></li>
+                <li><i class="fas fa-chevron-right"></i></li>
+                <li class="text-gray-900 font-medium">{{ material.material_name }}</li>
+            </ol>
+        </nav>
+
+        <!-- Material Header -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+            <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+                <div class="flex-1">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <div class="flex items-center gap-3 mb-2">
+                                <h1 class="text-3xl font-bold text-gray-900">{{ material.material_name }}</h1>
+                                {% if material.eco_friendly == 'Yes' %}
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-green-100 text-green-800">
+                                    <i class="fas fa-leaf mr-1"></i> Eco-Friendly
+                                </span>
+                                {% endif %}
+                            </div>
+                            <div class="flex items-center gap-4 text-gray-600">
+                                <span class="flex items-center">
+                                    <i class="fas fa-hashtag mr-2"></i>
+                                    {{ material.material_code }}
+                                </span>
+                                <span class="flex items-center">
+                                    <i class="fas fa-tag mr-2"></i>
+                                    <span class="px-3 py-1 rounded-full text-xs font-semibold 
+                                          {% if material.category == 'Leather' %}bg-yellow-100 text-yellow-800
+                                          {% elif material.category == 'Fabric' %}bg-blue-100 text-blue-800
+                                          {% elif material.category == 'Synthetic' %}bg-purple-100 text-purple-800
+                                          {% elif material.category == 'Rubber' %}bg-red-100 text-red-800
+                                          {% elif material.category == 'Foam' %}bg-green-100 text-green-800
+                                          {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                        {{ material.category }}
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <!-- Favorite Button -->
+                        <form method="POST" action="{% url 'users:favorite_add' material.material_id %}" class="inline">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="px-6 py-3 bg-primary text-white rounded-lg hover:bg-secondary transition flex items-center">
+                                <i class="far fa-star mr-2"></i>
+                                Add to Favorites
+                            </button>
+                        </form>
+                    </div>
+                    
+                    {% if material.description %}
+                    <div class="prose max-w-none">
+                        <p class="text-gray-700">{{ material.description }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column: Material Properties -->
+            <div class="lg:col-span-2 space-y-8">
+                
+                <!-- Mechanical Properties Card -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="border-b border-gray-200 px-6 py-4">
+                        <h2 class="text-xl font-bold text-gray-900 flex items-center">
+                            <i class="fas fa-cogs text-primary mr-3"></i>
+                            Mechanical Properties
+                        </h2>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                            <!-- Tensile Strength -->
+                            <div class="space-y-2">
+                                <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                                    <i class="fas fa-weight-hanging text-primary mr-2"></i>
+                                    Tensile Strength
+                                    {% if material.tensile_strength_ref_url %}
+                                    <a href="{{ material.tensile_strength_ref_url }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="ref-link"
+                                       data-tooltip="View source">
+                                        <i class="fas fa-link"></i>
+                                    </a>
+                                    {% endif %}
+                                </h3>
+                                {% if material.tensile_strength_avg %}
+                                <div class="space-y-2">
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-gray-600">Average</span>
+                                        <span class="font-bold text-gray-900">{{ material.tensile_strength_avg }} N/mm²</span>
+                                    </div>
+                                    <div class="flex justify-between items-center text-sm">
+                                        <span class="text-gray-500">Range</span>
+                                        <span class="text-gray-700">
+                                            {% if material.tensile_strength_min and material.tensile_strength_max %}
+                                            {{ material.tensile_strength_min }} - {{ material.tensile_strength_max }} N/mm²
+                                            {% else %}N/A{% endif %}
+                                        </span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-primary h-2 rounded-full" 
+                                             style="width: '{% widthratio material.tensile_strength_avg 50 100 %}%'"></div>
+                                    </div>
+                                </div>
+                                {% else %}
+                                <p class="text-gray-500 italic">Data not available</p>
+                                {% endif %}
+                            </div>
+
+                            <!-- Elongation -->
+                            <div class="space-y-2">
+                                <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                                    <i class="fas fa-expand-alt text-primary mr-2"></i>
+                                    Elongation
+                                    {% if material.elongation_ref_url %}
+                                    <a href="{{ material.elongation_ref_url }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="ref-link"
+                                       data-tooltip="View source">
+                                        <i class="fas fa-link"></i>
+                                    </a>
+                                    {% endif %}
+                                </h3>
+                                {% if material.elongation_avg %}
+                                <div class="space-y-2">
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-gray-600">Average</span>
+                                        <span class="font-bold text-gray-900">{{ material.elongation_avg }}%</span>
+                                    </div>
+                                    <div class="flex justify-between items-center text-sm">
+                                        <span class="text-gray-500">Range</span>
+                                        <span class="text-gray-700">
+                                            {% if material.elongation_min and material.elongation_max %}
+                                            {{ material.elongation_min }} - {{ material.elongation_max }}%
+                                            {% else %}N/A{% endif %}
+                                        </span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-green-500 h-2 rounded-full" 
+                                             style="width: '{% widthratio material.elongation_avg 100 100 %}%'"></div>
+                                    </div>
+                                </div>
+                                {% else %}
+                                <p class="text-gray-500 italic">Data not available</p>
+                                {% endif %}
+                            </div>
+
+                            <!-- Tear Strength -->
+                            <div class="space-y-2">
+                                <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                                    <i class="fas fa-tear text-primary mr-2"></i>
+                                    Tear Strength
+                                    {% if material.tear_strength_ref_url %}
+                                    <a href="{{ material.tear_strength_ref_url }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="ref-link"
+                                       data-tooltip="View source">
+                                        <i class="fas fa-link"></i>
+                                    </a>
+                                    {% endif %}
+                                </h3>
+                                {% if material.tear_strength_avg %}
+                                <div class="space-y-2">
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-gray-600">Average</span>
+                                        <span class="font-bold text-gray-900">{{ material.tear_strength_avg }} N</span>
+                                    </div>
+                                    <div class="flex justify-between items-center text-sm">
+                                        <span class="text-gray-500">Range</span>
+                                        <span class="text-gray-700">
+                                            {% if material.tear_strength_min and material.tear_strength_max %}
+                                            {{ material.tear_strength_min }} - {{ material.tear_strength_max }} N
+                                            {% else %}N/A{% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                                {% else %}
+                                <p class="text-gray-500 italic">Data not available</p>
+                                {% endif %}
+                            </div>
+
+                            <!-- Flex Cycles -->
+                            <div class="space-y-2">
+                                <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                                    <i class="fas fa-sync-alt text-primary mr-2"></i>
+                                    Flex Cycles
+                                    {% if material.flex_cycles_ref_url %}
+                                    <a href="{{ material.flex_cycles_ref_url }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="ref-link"
+                                       data-tooltip="View source">
+                                        <i class="fas fa-link"></i>
+                                    </a>
+                                    {% endif %}
+                                </h3>
+                                {% if material.flex_cycles_avg %}
+                                <div class="space-y-2">
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-gray-600">Average</span>
+                                        <span class="font-bold text-gray-900">{{ material.flex_cycles_avg }}</span>
+                                    </div>
+                                    <div class="flex justify-between items-center text-sm">
+                                        <span class="text-gray-500">Range</span>
+                                        <span class="text-gray-700">
+                                            {% if material.flex_cycles_min and material.flex_cycles_max %}
+                                            {{ material.flex_cycles_min }} - {{ material.flex_cycles_max }}
+                                            {% else %}N/A{% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                                {% else %}
+                                <p class="text-gray-500 italic">Data not available</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Physical Properties Card -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="border-b border-gray-200 px-6 py-4">
+                        <h2 class="text-xl font-bold text-gray-900 flex items-center">
+                            <i class="fas fa-ruler-combined text-primary mr-3"></i>
+                            Physical Properties
+                        </h2>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                            <!-- Thickness -->
+                            <div class="space-y-2">
+                                <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                                    <i class="fas fa-ruler-vertical text-primary mr-2"></i>
+                                    Thickness
+                                    {% if material.thickness_ref_url %}
+                                    <a href="{{ material.thickness_ref_url }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="ref-link"
+                                       data-tooltip="View source">
+                                        <i class="fas fa-link"></i>
+                                    </a>
+                                    {% endif %}
+                                </h3>
+                                {% if material.thickness_avg %}
+                                <div class="space-y-2">
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-gray-600">Average</span>
+                                        <span class="font-bold text-gray-900">{{ material.thickness_avg }} mm</span>
+                                    </div>
+                                    <div class="flex justify-between items-center text-sm">
+                                        <span class="text-gray-500">Range</span>
+                                        <span class="text-gray-700">
+                                            {% if material.thickness_min and material.thickness_max %}
+                                            {{ material.thickness_min }} - {{ material.thickness_max }} mm
+                                            {% else %}N/A{% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                                {% else %}
+                                <p class="text-gray-500 italic">Data not available</p>
+                                {% endif %}
+                            </div>
+
+                            <!-- Density -->
+                            <div class="space-y-2">
+                                <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                                    <i class="fas fa-weight text-primary mr-2"></i>
+                                    Density
+                                    {% if material.density_ref_url %}
+                                    <a href="{{ material.density_ref_url }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="ref-link"
+                                       data-tooltip="View source">
+                                        <i class="fas fa-link"></i>
+                                    </a>
+                                    {% endif %}
+                                </h3>
+                                {% if material.density_avg %}
+                                <div class="space-y-2">
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-gray-600">Average</span>
+                                        <span class="font-bold text-gray-900">{{ material.density_avg }} g/cm³</span>
+                                    </div>
+                                    <div class="flex justify-between items-center text-sm">
+                                        <span class="text-gray-500">Range</span>
+                                        <span class="text-gray-700">
+                                            {% if material.density_min and material.density_max %}
+                                            {{ material.density_min }} - {{ material.density_max }} g/cm³
+                                            {% else %}N/A{% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                                {% else %}
+                                <p class="text-gray-500 italic">Data not available</p>
+                                {% endif %}
+                            </div>
+
+                            <!-- Surface & Breathability -->
+                            <div class="space-y-4">
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-900 mb-2 flex items-center">
+                                        Surface Characteristics
+                                        {% if material.surface_ref_url %}
+                                        <a href="{{ material.surface_ref_url }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="ref-link"
+                                           data-tooltip="View source">
+                                            <i class="fas fa-link"></i>
+                                        </a>
+                                        {% endif %}
+                                    </h3>
+                                    {% if material.surface_description %}
+                                    <p class="text-gray-700">{{ material.surface_description }}</p>
+                                    {% else %}
+                                    <p class="text-gray-500 italic">No description available</p>
+                                    {% endif %}
+                                </div>
+                                
+                                {% if material.breathability %}
+                                <div class="space-y-2">
+                                    <h4 class="font-medium text-gray-900 flex items-center">
+                                        Breathability
+                                        {% if material.breathability_ref_url %}
+                                        <a href="{{ material.breathability_ref_url }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="ref-link"
+                                           data-tooltip="View source">
+                                            <i class="fas fa-link"></i>
+                                        </a>
+                                        {% endif %}
+                                    </h4>
+                                    <div class="flex items-center">
+                                        {% for i in "12345" %}
+                                            <div class="w-6 h-6 rounded-full mr-1 
+                                                {% if material.breathability == 'Very Low' and forloop.counter <= 1 %}
+                                                bg-red-500
+                                                {% elif material.breathability == 'Low' and forloop.counter <= 2 %}
+                                                bg-red-400
+                                                {% elif material.breathability == 'Medium' and forloop.counter <= 3 %}
+                                                bg-yellow-500
+                                                {% elif material.breathability == 'High' and forloop.counter <= 4 %}
+                                                bg-green-400
+                                                {% elif material.breathability == 'Very High' and forloop.counter <= 5 %}
+                                                bg-green-500
+                                                {% else %}
+                                                bg-gray-200
+                                                {% endif %}">
+                                            </div>
+                                        {% endfor %}
+                                        <span class="ml-2 text-gray-700">{{ material.breathability }}</span>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Water Resistance & Flexibility -->
+                            <div class="space-y-4">
+                                {% if material.water_resistance %}
+                                <div class="space-y-2">
+                                    <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                                        Water Resistance
+                                        {% if material.water_resistance_ref_url %}
+                                        <a href="{{ material.water_resistance_ref_url }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="ref-link"
+                                           data-tooltip="View source">
+                                            <i class="fas fa-link"></i>
+                                        </a>
+                                        {% endif %}
+                                    </h3>
+                                    <div class="flex items-center">
+                                        {% for i in "12345" %}
+                                            <div class="w-6 h-6 rounded-full mr-1 
+                                                {% if material.water_resistance == 'Very Low' and forloop.counter <= 1 %}
+                                                bg-red-500
+                                                {% elif material.water_resistance == 'Low' and forloop.counter <= 2 %}
+                                                bg-red-400
+                                                {% elif material.water_resistance == 'Medium' and forloop.counter <= 3 %}
+                                                bg-yellow-500
+                                                {% elif material.water_resistance == 'High' and forloop.counter <= 4 %}
+                                                bg-green-400
+                                                {% elif material.water_resistance == 'Very High' and forloop.counter <= 5 %}
+                                                bg-green-500
+                                                {% else %}
+                                                bg-gray-200
+                                                {% endif %}">
+                                            </div>
+                                        {% endfor %}
+                                        <span class="ml-2 text-gray-700">{{ material.water_resistance }}</span>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                
+                                {% if material.flexibility %}
+                                <div class="space-y-2">
+                                    <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                                        Flexibility
+                                        {% if material.flexibility_ref_url %}
+                                        <a href="{{ material.flexibility_ref_url }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="ref-link"
+                                           data-tooltip="View source">
+                                            <i class="fas fa-link"></i>
+                                        </a>
+                                        {% endif %}
+                                    </h3>
+                                    <p class="text-gray-700">{{ material.flexibility }}</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ratings Card -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="border-b border-gray-200 px-6 py-4">
+                        <h2 class="text-xl font-bold text-gray-900 flex items-center">
+                            <i class="fas fa-star text-primary mr-3"></i>
+                            Quality Ratings (1-10)
+                        </h2>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                            {% if material.hand_feel_rating %}
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700 flex items-center">
+                                        Hand Feel
+                                        {% if material.hand_feel_ref_url %}
+                                        <a href="{{ material.hand_feel_ref_url }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="ref-link"
+                                           data-tooltip="View source">
+                                            <i class="fas fa-link"></i>
+                                        </a>
+                                        {% endif %}
+                                    </span>
+                                    <span class="font-bold text-primary">{{ material.hand_feel_rating }}/10</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-yellow-500 h-2 rounded-full" 
+                                         style="width: '{% widthratio material.hand_feel_rating 10 100 %}%'"></div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if material.durability_rating %}
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700 flex items-center">
+                                        Durability
+                                        {% if material.durability_ref_url %}
+                                        <a href="{{ material.durability_ref_url }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="ref-link"
+                                           data-tooltip="View source">
+                                            <i class="fas fa-link"></i>
+                                        </a>
+                                        {% endif %}
+                                    </span>
+                                    <span class="font-bold text-primary">{{ material.durability_rating }}/10</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-green-500 h-2 rounded-full" 
+                                         style="width: '{% widthratio material.durability_rating 10 100 %}%'"></div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if material.finish_quality_rating %}
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700 flex items-center">
+                                        Finish Quality
+                                        {% if material.finish_quality_ref_url %}
+                                        <a href="{{ material.finish_quality_ref_url }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="ref-link"
+                                           data-tooltip="View source">
+                                            <i class="fas fa-link"></i>
+                                        </a>
+                                        {% endif %}
+                                    </span>
+                                    <span class="font-bold text-primary">{{ material.finish_quality_rating }}/10</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-blue-500 h-2 rounded-full" 
+                                         style="width: '{% widthratio material.finish_quality_rating 10 100 %}%'"></div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if material.overall_rating %}
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700 font-semibold flex items-center">
+                                        Overall Rating
+                                        {% if material.overall_rating_ref_url %}
+                                        <a href="{{ material.overall_rating_ref_url }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="ref-link"
+                                           data-tooltip="View source">
+                                            <i class="fas fa-link"></i>
+                                        </a>
+                                        {% endif %}
+                                    </span>
+                                    <span class="font-bold text-primary text-lg">{{ material.overall_rating }}/10</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-3">
+                                    <div class="bg-primary h-3 rounded-full" 
+                                         style="width: '{% widthratio material.overall_rating 10 100 %}%'"></div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sustainability Card -->
+                {% if material.sustainability_rating %}
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="border-b border-gray-200 px-6 py-4">
+                        <h2 class="text-xl font-bold text-gray-900 flex items-center">
+                            <i class="fas fa-leaf text-green-600 mr-3"></i>
+                            Sustainability
+                        </h2>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-4">
+                            <div class="space-y-2">
+                                <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                                    Sustainability Rating
+                                    {% if material.sustainability_ref_url %}
+                                    <a href="{{ material.sustainability_ref_url }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="ref-link"
+                                       data-tooltip="View source">
+                                        <i class="fas fa-link"></i>
+                                    </a>
+                                    {% endif %}
+                                </h3>
+                                <div class="flex items-center">
+                                    {% for i in "12345" %}
+                                        <div class="w-8 h-8 rounded-full mr-2 flex items-center justify-center
+                                            {% if material.sustainability_rating == 'Very Low' and forloop.counter <= 1 %}
+                                            bg-red-500 text-white
+                                            {% elif material.sustainability_rating == 'Low' and forloop.counter <= 2 %}
+                                            bg-red-400 text-white
+                                            {% elif material.sustainability_rating == 'Medium' and forloop.counter <= 3 %}
+                                            bg-yellow-500 text-white
+                                            {% elif material.sustainability_rating == 'High' and forloop.counter <= 4 %}
+                                            bg-green-400 text-white
+                                            {% elif material.sustainability_rating == 'Very High' and forloop.counter <= 5 %}
+                                            bg-green-500 text-white
+                                            {% else %}
+                                            bg-gray-200 text-gray-400
+                                            {% endif %}">
+                                            {{ forloop.counter }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                                <p class="text-gray-700 mt-2">{{ material.sustainability_rating }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Special Notes -->
+                {% if material.special_notes %}
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="border-b border-gray-200 px-6 py-4">
+                        <h2 class="text-xl font-bold text-gray-900 flex items-center">
+                            <i class="fas fa-sticky-note text-primary mr-3"></i>
+                            Special Notes
+                        </h2>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-gray-700 whitespace-pre-line">{{ material.special_notes }}</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Right Column: Info & Actions -->
+            <div class="space-y-8">
+
+                <!-- Cost Card -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="bg-primary px-6 py-4">
+                        <h2 class="text-xl font-bold text-white flex items-center">
+                            <i class="fas fa-dollar-sign mr-3"></i>
+                            Cost Information
+                            {% if material.cost_ref_url %}
+                            <a href="{{ material.cost_ref_url }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="ref-link ml-2"
+                               style="background-color: rgba(255,255,255,0.2); color: #fff;"
+                               data-tooltip="View source">
+                                <i class="fas fa-link"></i>
+                            </a>
+                            {% endif %}
+                        </h2>
+                    </div>
+                    <div class="p-6">
+                        {% if material.cost_avg %}
+                        <div class="text-center mb-4">
+                            <p class="text-sm text-gray-600 mb-1">Average Cost per m²</p>
+                            <p class="text-4xl font-bold text-primary">${{ material.cost_avg }}</p>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Minimum</span>
+                                <span class="font-semibold text-gray-900">
+                                    {% if material.cost_min %}${{ material.cost_min }}{% else %}N/A{% endif %}
+                                </span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Maximum</span>
+                                <span class="font-semibold text-gray-900">
+                                    {% if material.cost_max %}${{ material.cost_max }}{% else %}N/A{% endif %}
+                                </span>
+                            </div>
+                        </div>
+                        {% else %}
+                        <p class="text-gray-500 italic text-center">Cost data not available</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Material Information -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="border-b border-gray-200 px-6 py-4">
+                        <h2 class="text-xl font-bold text-gray-900">Material Information</h2>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-4">
+                            <div>
+                                <h3 class="text-sm font-medium text-gray-600 mb-1">Material ID</h3>
+                                <p class="font-mono text-gray-900">{{ material.material_id }}</p>
+                            </div>
+                            
+                            {% if material.grade %}
+                            <div>
+                                <h3 class="text-sm font-medium text-gray-600 mb-1">Grade</h3>
+                                <p class="text-gray-900">{{ material.grade }}</p>
+                            </div>
+                            {% endif %}
+                            
+                            {% if material.alternate_names %}
+                            <div>
+                                <h3 class="text-sm font-medium text-gray-600 mb-1">Alternate Names</h3>
+                                <p class="text-gray-900">{{ material.alternate_names }}</p>
+                            </div>
+                            {% endif %}
+                            
+                            {% if material.reference_source %}
+                            <div>
+                                <h3 class="text-sm font-medium text-gray-600 mb-1">Reference Source</h3>
+                                <p class="text-gray-900">{{ material.reference_source }}</p>
+                            </div>
+                            {% endif %}
+                            
+                            {% if material.reference_url %}
+                            <div>
+                                <h3 class="text-sm font-medium text-gray-600 mb-1">Reference URL</h3>
+                                <a href="{{ material.reference_url }}" 
+                                   target="_blank"
+                                   class="text-primary hover:text-secondary transition break-all">
+                                    {{ material.reference_url|truncatechars:30 }}
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions Card -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="border-b border-gray-200 px-6 py-4">
+                        <h2 class="text-xl font-bold text-gray-900">Actions</h2>
+                    </div>
+                    <div class="p-6 space-y-3">
+                        <form method="POST" action="{% url 'users:favorite_add' material.material_id %}">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="w-full px-4 py-3 bg-primary text-white rounded-lg hover:bg-secondary transition flex items-center justify-center">
+                                <i class="far fa-star mr-2"></i>
+                                Add to Favorites
+                            </button>
+                        </form>
+                        
+                        <a href="{% url 'materials:list' %}"
+                           class="block w-full px-4 py-3 border-2 border-gray-300 text-gray-700 rounded-lg hover:border-primary hover:text-primary transition text-center">
+                            <i class="fas fa-arrow-left mr-2"></i>
+                            Back to Library
+                        </a>
+                        
+                        <a href="{% url 'core:dashboard' %}"
+                           class="block w-full px-4 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition text-center">
+                            <i class="fas fa-home mr-2"></i>
+                            Return to Dashboard
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Similar Materials -->
+                {% if similar_materials %}
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="border-b border-gray-200 px-6 py-4">
+                        <h2 class="text-xl font-bold text-gray-900">Similar Materials</h2>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-4">
+                            {% for similar in similar_materials %}
+                            <a href="{% url 'materials:detail' material_id=similar.material_id %}"
+                               class="block p-3 border border-gray-200 rounded-lg hover:border-primary hover:bg-blue-50 transition">
+                                <div class="flex justify-between items-start">
+                                    <div class="flex-1">
+                                        <h3 class="font-medium text-gray-900">{{ similar.material_name }}</h3>
+                                        <p class="text-sm text-gray-600">{{ similar.material_code }}</p>
+                                    </div>
+                                    <i class="fas fa-chevron-right text-gray-400 ml-2"></i>
+                                </div>
+                                <div class="mt-2 flex items-center text-sm">
+                                    {% if similar.tensile_strength_avg %}
+                                    <span class="px-2 py-1 bg-gray-100 rounded text-xs mr-2">
+                                        {{ similar.tensile_strength_avg }} N/mm²
+                                    </span>
+                                    {% endif %}
+                                    {% if similar.cost_avg %}
+                                    <span class="px-2 py-1 bg-gray-100 rounded text-xs">
+                                        ${{ similar.cost_avg }}/m²
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="text-center text-gray-600 text-sm">
+                <p>Material ID: {{ material.material_id }} • Last updated: {{ material.updated_at|date:"M d, Y" }}</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Print functionality
+        function printMaterial() {
+            window.print();
+        }
+        
+        // Share functionality (basic implementation)
+        function shareMaterial() {
+            if (navigator.share) {
+                navigator.share({
+                    title: '{{ material.material_name }}',
+                    text: 'Check out this material from FDDI Material Library',
+                    url: window.location.href,
+                });
+            } else {
+                // Fallback: copy to clipboard
+                navigator.clipboard.writeText(window.location.href);
+                alert('Link copied to clipboard!');
+            }
+        }
+    </script>
+</body>
+</html>

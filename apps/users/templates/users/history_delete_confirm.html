@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Search - FDDI Material Identifier</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#366092',
+                        secondary: '#4A90E2',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50">
+    
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="{% url 'users:history' %}" class="flex items-center">
+                        <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                            </svg>
+                        </div>
+                        <span class="ml-3 text-xl font-bold text-gray-800 hidden sm:block">Confirm Deletion</span>
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm text-gray-600 hidden sm:block">{{ user.get_full_name }}</span>
+                    <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                        <span class="text-white text-sm font-semibold">{{ user_initials }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Warning Card -->
+        <div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
+            
+            <!-- Header -->
+            <div class="bg-red-500 p-6 text-white">
+                <div class="flex items-center justify-center mb-4">
+                    <div class="w-16 h-16 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <h1 class="text-2xl font-bold text-center mb-2">Delete Search History?</h1>
+                <p class="text-center text-red-100">This action cannot be undone</p>
+            </div>
+
+            <!-- Content -->
+            <div class="p-6">
+                
+                <!-- Search Preview -->
+                <div class="mb-6 p-6 bg-gray-50 rounded-xl border-2 border-gray-200">
+                    <div class="flex items-start gap-4">
+                        
+                        <!-- Image or Icon -->
+                        <div class="flex-shrink-0">
+                            {% if search.has_image %}
+                            <div class="w-20 h-20 rounded-lg overflow-hidden border-2 border-gray-300">
+                                <img src="{{ search.thumbnail_url }}" 
+                                     alt="Search preview"
+                                     class="w-full h-full object-cover">
+                            </div>
+                            {% else %}
+                            <div class="w-20 h-20 rounded-lg bg-gray-200 flex items-center justify-center">
+                                <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Details -->
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium
+                                    {% if search.search_type == 'image' %}bg-blue-100 text-blue-800
+                                    {% elif search.search_type == 'property' %}bg-green-100 text-green-800
+                                    {% else %}bg-purple-100 text-purple-800{% endif %}">
+                                    {{ search.get_search_type_display }}
+                                </span>
+                            </div>
+                            
+                            {% if search.identified_material %}
+                            <h3 class="text-lg font-bold text-gray-900 mb-1">
+                                {{ search.identified_material.material_name }}
+                            </h3>
+                            <p class="text-sm text-gray-600 mb-2">
+                                {{ search.identified_material.category }}
+                                {% if search.confidence_score %}
+                                • <span class="font-semibold text-green-600">{{ search.confidence_score }}% confidence</span>
+                                {% endif %}
+                            </p>
+                            {% else %}
+                            <h3 class="text-lg font-bold text-gray-900 mb-1">No match found</h3>
+                            {% endif %}
+                            
+                            <p class="text-sm text-gray-500">
+                                {{ search.created_at|date:"F j, Y \a\t g:i A" }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Warning Messages -->
+                <div class="space-y-4 mb-6">
+                    <div class="flex items-start gap-3 p-4 bg-yellow-50 border-l-4 border-yellow-400 rounded-lg">
+                        <svg class="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                        </svg>
+                        <div>
+                            <p class="font-semibold text-yellow-800 mb-1">What will be deleted:</p>
+                            <ul class="text-sm text-yellow-700 space-y-1 list-disc list-inside">
+                                <li>Search record and timestamp</li>
+                                {% if search.has_image %}
+                                <li>Uploaded image and thumbnail</li>
+                                {% endif %}
+                                {% if search.has_properties %}
+                                <li>Input property values</li>
+                                {% endif %}
+                                <li>Result snapshot (top matches)</li>
+                                {% if search.user_notes %}
+                                <li>Your notes</li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3 p-4 bg-blue-50 border-l-4 border-blue-400 rounded-lg">
+                        <svg class="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                        </svg>
+                        <div>
+                            <p class="font-semibold text-blue-800 mb-1">Good to know:</p>
+                            <ul class="text-sm text-blue-700 space-y-1 list-disc list-inside">
+                                <li>This is a soft delete (can be restored from admin panel)</li>
+                                <li>Your search statistics will be updated</li>
+                                <li>The material data itself is not affected</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Confirmation Form -->
+                <form method="POST" action="{% url 'users:history_delete' search.id %}">
+                    {% csrf_token %}
+                    
+                    <!-- Confirmation Checkbox -->
+                    <div class="mb-6">
+                        <label class="flex items-start">
+                            <input type="checkbox" 
+                                   id="confirmDelete" 
+                                   required
+                                   class="mt-1 w-4 h-4 text-red-600 border-gray-300 rounded focus:ring-red-500">
+                            <span class="ml-3 text-sm text-gray-700">
+                                I understand that this action will permanently delete this search from my history and cannot be undone.
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <a href="{% url 'users:history_detail' search.id %}"
+                           class="px-6 py-3 border-2 border-gray-300 text-gray-700 font-semibold rounded-lg hover:bg-gray-50 transition text-center">
+                            <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                            </svg>
+                            Cancel
+                        </a>
+                        <button type="submit" 
+                                id="deleteButton"
+                                disabled
+                                class="px-6 py-3 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 transition disabled:bg-gray-300 disabled:cursor-not-allowed">
+                            <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                            Delete Forever
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Alternative Actions -->
+                <div class="mt-6 pt-6 border-t border-gray-200">
+                    <p class="text-sm text-gray-600 mb-3">Instead of deleting, you can:</p>
+                    <div class="flex gap-2">
+                        <a href="{% url 'users:history_detail' search.id %}"
+                           class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 text-center rounded-lg hover:bg-gray-200 transition text-sm">
+                            View Details
+                        </a>
+                        <a href="{% url 'users:history' %}"
+                           class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 text-center rounded-lg hover:bg-gray-200 transition text-sm">
+                            Back to History
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Text -->
+        <div class="mt-6 text-center">
+            <p class="text-sm text-gray-600">
+                Need help? <a href="{% url 'core:help' %}" class="text-primary hover:text-secondary font-medium">Contact Support</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Enable delete button only when checkbox is checked
+        const checkbox = document.getElementById('confirmDelete');
+        const deleteButton = document.getElementById('deleteButton');
+
+        checkbox.addEventListener('change', function() {
+            deleteButton.disabled = !this.checked;
+        });
+
+        // Add extra confirmation on submit
+        document.querySelector('form').addEventListener('submit', function(e) {
+            if (!confirm('⚠️ FINAL WARNING: Are you absolutely sure you want to delete this search?\n\nThis action cannot be undone!')) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>

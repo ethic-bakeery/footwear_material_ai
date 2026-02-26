@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - FDDI Material Identifier</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary:   '#366092',
+                        secondary: '#4A90E2',
+                        accent:    '#63B3ED',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'DM Sans', sans-serif; }
+        .display-font { font-family: 'DM Serif Display', serif; }
+
+        /* Smooth mobile menu */
+        #mobileMenu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease;
+        }
+        #mobileMenu.open {
+            max-height: 600px;
+        }
+
+        /* Card hover lift */
+        .card-lift {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card-lift:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px -8px rgba(54, 96, 146, 0.18);
+        }
+
+        /* Fade-in animation for page load */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .fade-up { animation: fadeUp 0.45s ease both; }
+        .delay-1 { animation-delay: 0.05s; }
+        .delay-2 { animation-delay: 0.10s; }
+        .delay-3 { animation-delay: 0.15s; }
+        .delay-4 { animation-delay: 0.20s; }
+        .delay-5 { animation-delay: 0.25s; }
+        .delay-6 { animation-delay: 0.30s; }
+
+        /* Active nav link */
+        .nav-link-active {
+            color: #366092;
+            font-weight: 600;
+            position: relative;
+        }
+        .nav-link-active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0; right: 0;
+            height: 2px;
+            background: #366092;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <!-- ═══════════════════════════ NAVBAR ═══════════════════════════ -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50 border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+
+                <!-- Logo -->
+                <a href="{% url 'core:dashboard' %}" class="flex items-center gap-3 flex-shrink-0">
+                    <div class="w-9 h-9 bg-primary rounded-lg flex items-center justify-center shadow-sm">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                    </div>
+                    <span class="text-lg font-bold text-gray-900 hidden sm:block tracking-tight">FDDI Material ID</span>
+                </a>
+
+                <!-- Desktop nav links -->
+                <div class="hidden lg:flex items-center gap-1">
+                    <a href="{% url 'core:dashboard' %}"           class="nav-link-active px-3 py-2 text-sm rounded-lg">Dashboard</a>
+                    <a href="{% url 'materials:list' %}"           class="px-3 py-2 text-sm text-gray-600 hover:text-primary hover:bg-gray-50 rounded-lg transition">Materials</a>
+                    <a href="{% url 'users:history' %}"            class="px-3 py-2 text-sm text-gray-600 hover:text-primary hover:bg-gray-50 rounded-lg transition">History</a>
+                    <a href="{% url 'ai_engine:property_search' %}" class="px-3 py-2 text-sm text-gray-600 hover:text-primary hover:bg-gray-50 rounded-lg transition">Property Search</a>
+                    <a href="{% url 'ai_engine:image_upload' %}"   class="px-3 py-2 text-sm text-gray-600 hover:text-primary hover:bg-gray-50 rounded-lg transition">Image Upload</a>
+                    <a href="{% url 'ai_engine:help' %}"           class="px-3 py-2 text-sm text-gray-600 hover:text-primary hover:bg-gray-50 rounded-lg transition">Help</a>
+                    <a href="{% url 'users:favorites' %}"          class="px-3 py-2 text-sm text-gray-600 hover:text-primary hover:bg-gray-50 rounded-lg transition">Favorites</a>
+                </div>
+
+                <!-- Right side: user + hamburger -->
+                <div class="flex items-center gap-2">
+
+                    <!-- Notification bell -->
+                    <button class="p-2 rounded-lg text-gray-500 hover:bg-gray-100 transition hidden sm:flex">
+                        <i class="fas fa-bell text-base"></i>
+                    </button>
+
+                    <!-- User avatar + dropdown -->
+                    <div class="relative">
+                        <button onclick="toggleUserMenu()" id="userBtn"
+                                class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-gray-100 transition">
+                            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center shadow-sm">
+                                <span class="text-white text-xs font-bold">{{ user.username|first|upper }}</span>
+                            </div>
+                            <span class="hidden md:block text-sm font-medium text-gray-700 max-w-[100px] truncate">
+                                {{ user.get_full_name|default:user.username }}
+                            </span>
+                            <i class="fas fa-chevron-down text-xs text-gray-400 hidden md:block"></i>
+                        </button>
+
+                        <!-- Dropdown -->
+                        <div id="userMenu"
+                             class="hidden absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50">
+                            <div class="px-4 py-2 border-b border-gray-100 mb-1">
+                                <p class="text-xs text-gray-500">Signed in as</p>
+                                <p class="text-sm font-semibold text-gray-900 truncate">{{ user.username }}</p>
+                            </div>
+                            <a href="{% url 'users:profile' %}"        class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition">
+                                <i class="fas fa-user w-4 text-gray-400"></i> Profile
+                            </a>
+                            <a href="{% url 'ai_engine:image_upload' %}" class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition">
+                                <i class="fas fa-upload w-4 text-gray-400"></i> Upload Image
+                            </a>
+                            <a href="#"                                 class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition">
+                                <i class="fas fa-cog w-4 text-gray-400"></i> Settings
+                            </a>
+                            <div class="border-t border-gray-100 mt-1 pt-1">
+                                <a href="{% url 'users:login' %}"       class="flex items-center gap-3 px-4 py-2 text-sm text-red-500 hover:bg-red-50 transition">
+                                    <i class="fas fa-sign-out-alt w-4"></i> Sign out
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hamburger (mobile/tablet) -->
+                    <button onclick="toggleMobileMenu()" id="hamburgerBtn"
+                            class="lg:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition ml-1">
+                        <i class="fas fa-bars text-lg" id="hamburgerIcon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile menu (slides down) -->
+        <div id="mobileMenu" class="lg:hidden border-t border-gray-100 bg-white">
+            <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col gap-1">
+                <a href="{% url 'core:dashboard' %}"            class="flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-primary bg-blue-50 rounded-lg">
+                    <i class="fas fa-home w-4"></i> Dashboard
+                </a>
+                <a href="{% url 'materials:list' %}"            class="flex items-center gap-3 px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition">
+                    <i class="fas fa-layer-group w-4 text-gray-400"></i> Materials
+                </a>
+                <a href="{% url 'users:history' %}"             class="flex items-center gap-3 px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition">
+                    <i class="fas fa-clock w-4 text-gray-400"></i> History
+                </a>
+                <a href="{% url 'ai_engine:property_search' %}" class="flex items-center gap-3 px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition">
+                    <i class="fas fa-search w-4 text-gray-400"></i> Property Search
+                </a>
+                <a href="{% url 'ai_engine:image_upload' %}"    class="flex items-center gap-3 px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition">
+                    <i class="fas fa-camera w-4 text-gray-400"></i> Image Upload
+                </a>
+                <a href="{% url 'ai_engine:help' %}"            class="flex items-center gap-3 px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition">
+                    <i class="fas fa-question-circle w-4 text-gray-400"></i> Help
+                </a>
+                <a href="{% url 'users:favorites' %}"           class="flex items-center gap-3 px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition">
+                    <i class="fas fa-star w-4 text-gray-400"></i> Favorites
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ═══════════════════════════ MAIN ═══════════════════════════ -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24 lg:pb-8">
+
+        <!-- Welcome -->
+        <div class="mb-6 fade-up">
+            <h1 class="display-font text-2xl sm:text-3xl font-bold text-gray-900 mb-1">
+                Welcome back, {{ user.username }} 👋
+            </h1>
+            <p class="text-gray-500 text-sm sm:text-base">
+                Identify and analyse footwear materials with AI-powered precision.
+            </p>
+        </div>
+
+        <!-- Quick Action Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+
+            <!-- Image Upload -->
+            <a href="{% url 'ai_engine:image_upload' %}"
+               class="card-lift fade-up delay-1 relative overflow-hidden rounded-2xl shadow-md bg-gradient-to-br from-[#366092] to-[#4A90E2] p-6 text-white block">
+                <!-- Decorative circle -->
+                <div class="absolute -top-8 -right-8 w-32 h-32 bg-white/10 rounded-full"></div>
+                <div class="absolute -bottom-6 -right-2 w-20 h-20 bg-white/10 rounded-full"></div>
+
+                <div class="relative">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-camera text-lg"></i>
+                        </div>
+                        <span class="text-xs font-semibold bg-white/20 px-3 py-1 rounded-full">AI Powered</span>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold mb-1">Identify by Image</h3>
+                    <p class="text-blue-100 text-sm mb-4 leading-relaxed">
+                        Upload a photo of the material surface for instant CNN-based identification.
+                    </p>
+                    <div class="flex items-center text-sm font-medium gap-1">
+                        Start identifying <i class="fas fa-arrow-right text-xs ml-1"></i>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Property Search -->
+            <a href="{% url 'ai_engine:property_search' %}"
+               class="card-lift fade-up delay-2 relative overflow-hidden rounded-2xl shadow-md bg-gradient-to-br from-emerald-500 to-green-600 p-6 text-white block">
+                <div class="absolute -top-8 -right-8 w-32 h-32 bg-white/10 rounded-full"></div>
+                <div class="absolute -bottom-6 -right-2 w-20 h-20 bg-white/10 rounded-full"></div>
+
+                <div class="relative">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-flask text-lg"></i>
+                        </div>
+                        <span class="text-xs font-semibold bg-white/20 px-3 py-1 rounded-full">Lab Testing</span>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold mb-1">Search by Properties</h3>
+                    <p class="text-green-100 text-sm mb-4 leading-relaxed">
+                        Enter test results to find matching materials based on physical properties.
+                    </p>
+                    <div class="flex items-center text-sm font-medium gap-1">
+                        Start searching <i class="fas fa-arrow-right text-xs ml-1"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+
+            <div class="card-lift fade-up delay-1 bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-layer-group text-primary text-sm"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">+12%</span>
+                </div>
+                <p class="text-xs text-gray-500 mb-0.5">Total Materials</p>
+                <p class="text-2xl font-bold text-gray-900">{{ total_materials|default:"21" }}</p>
+            </div>
+
+            <div class="card-lift fade-up delay-2 bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-check-circle text-green-600 text-sm"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">This week</span>
+                </div>
+                <p class="text-xs text-gray-500 mb-0.5">Identifications</p>
+                <p class="text-2xl font-bold text-gray-900">{{ total_identifications|default:"47" }}</p>
+            </div>
+
+            <div class="card-lift fade-up delay-3 bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="w-10 h-10 bg-purple-50 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-bolt text-purple-600 text-sm"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">Avg</span>
+                </div>
+                <p class="text-xs text-gray-500 mb-0.5">Accuracy</p>
+                <p class="text-2xl font-bold text-gray-900">94.5%</p>
+            </div>
+
+            <div class="card-lift fade-up delay-4 bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="w-10 h-10 bg-orange-50 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-clock text-orange-500 text-sm"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full">Recent</span>
+                </div>
+                <p class="text-xs text-gray-500 mb-0.5">Last Search</p>
+                <p class="text-2xl font-bold text-gray-900">2h ago</p>
+            </div>
+        </div>
+
+        <!-- Bottom row: Recent Activity + Quick Links -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+            <!-- Recent Activity -->
+            <div class="lg:col-span-2 card-lift fade-up delay-5 bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <div class="flex items-center justify-between mb-5">
+                    <h2 class="text-base font-bold text-gray-900">Recent Activity</h2>
+                    <a href="{% url 'users:history' %}"
+                       class="text-xs font-semibold text-primary hover:text-secondary transition flex items-center gap-1">
+                        View all <i class="fas fa-arrow-right text-[10px]"></i>
+                    </a>
+                </div>
+
+                <div class="space-y-3">
+                    <!-- Activity item -->
+                    <div class="flex items-center gap-4 p-3 bg-gray-50 rounded-xl hover:bg-blue-50 transition cursor-pointer group">
+                        <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-blue-200 transition">
+                            <i class="fas fa-camera text-blue-600 text-sm"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-semibold text-gray-900 truncate">Full-Grain Leather identified</p>
+                            <p class="text-xs text-gray-500">Image upload · 95% confidence</p>
+                        </div>
+                        <span class="text-xs text-gray-400 flex-shrink-0">2h ago</span>
+                    </div>
+
+                    <div class="flex items-center gap-4 p-3 bg-gray-50 rounded-xl hover:bg-green-50 transition cursor-pointer group">
+                        <div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-green-200 transition">
+                            <i class="fas fa-search text-green-600 text-sm"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-semibold text-gray-900 truncate">Property search completed</p>
+                            <p class="text-xs text-gray-500">5 materials matched</p>
+                        </div>
+                        <span class="text-xs text-gray-400 flex-shrink-0">5h ago</span>
+                    </div>
+
+                    <div class="flex items-center gap-4 p-3 bg-gray-50 rounded-xl hover:bg-purple-50 transition cursor-pointer group">
+                        <div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-purple-200 transition">
+                            <i class="fas fa-chart-bar text-purple-600 text-sm"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-semibold text-gray-900 truncate">Materials compared</p>
+                            <p class="text-xs text-gray-500">Nappa vs Suede Leather</p>
+                        </div>
+                        <span class="text-xs text-gray-400 flex-shrink-0">1d ago</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="card-lift fade-up delay-6 bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h2 class="text-base font-bold text-gray-900 mb-5">Quick Links</h2>
+
+                <div class="space-y-2">
+                    <a href="{% url 'materials:list' %}"
+                       class="flex items-center justify-between p-3 rounded-xl bg-gray-50 hover:bg-primary hover:text-white transition group">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-layer-group text-gray-400 group-hover:text-white text-sm w-4"></i>
+                            <span class="text-sm font-medium text-gray-700 group-hover:text-white">Browse Materials</span>
+                        </div>
+                        <i class="fas fa-chevron-right text-xs text-gray-300 group-hover:text-white"></i>
+                    </a>
+
+                    <a href="#"
+                       class="flex items-center justify-between p-3 rounded-xl bg-gray-50 hover:bg-primary hover:text-white transition group">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-balance-scale text-gray-400 group-hover:text-white text-sm w-4"></i>
+                            <span class="text-sm font-medium text-gray-700 group-hover:text-white">Compare Materials</span>
+                        </div>
+                        <i class="fas fa-chevron-right text-xs text-gray-300 group-hover:text-white"></i>
+                    </a>
+
+                    <a href="{% url 'users:favorites' %}"
+                       class="flex items-center justify-between p-3 rounded-xl bg-gray-50 hover:bg-primary hover:text-white transition group">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-star text-gray-400 group-hover:text-white text-sm w-4"></i>
+                            <span class="text-sm font-medium text-gray-700 group-hover:text-white">My Favourites</span>
+                        </div>
+                        <i class="fas fa-chevron-right text-xs text-gray-300 group-hover:text-white"></i>
+                    </a>
+
+                    <a href="{% url 'ai_engine:help' %}"
+                       class="flex items-center justify-between p-3 rounded-xl bg-gray-50 hover:bg-primary hover:text-white transition group">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-question-circle text-gray-400 group-hover:text-white text-sm w-4"></i>
+                            <span class="text-sm font-medium text-gray-700 group-hover:text-white">Help & Guide</span>
+                        </div>
+                        <i class="fas fa-chevron-right text-xs text-gray-300 group-hover:text-white"></i>
+                    </a>
+
+                    <a href="#"
+                       class="flex items-center justify-between p-3 rounded-xl bg-gray-50 hover:bg-primary hover:text-white transition group">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-info-circle text-gray-400 group-hover:text-white text-sm w-4"></i>
+                            <span class="text-sm font-medium text-gray-700 group-hover:text-white">About Project</span>
+                        </div>
+                        <i class="fas fa-chevron-right text-xs text-gray-300 group-hover:text-white"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ═══════════════ MOBILE BOTTOM NAV (phones only) ═══════════════ -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-40">
+        <div class="grid grid-cols-5 max-w-md mx-auto">
+            <a href="{% url 'core:dashboard' %}"            class="flex flex-col items-center py-3 text-primary gap-0.5">
+                <i class="fas fa-home text-lg"></i>
+                <span class="text-[10px] font-medium">Home</span>
+            </a>
+            <a href="{% url 'materials:list' %}"            class="flex flex-col items-center py-3 text-gray-500 hover:text-primary gap-0.5 transition">
+                <i class="fas fa-layer-group text-lg"></i>
+                <span class="text-[10px]">Materials</span>
+            </a>
+            <a href="{% url 'ai_engine:image_upload' %}"   class="flex flex-col items-center py-2 gap-0.5">
+                <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center shadow-md -mt-3">
+                    <i class="fas fa-camera text-white text-base"></i>
+                </div>
+                <span class="text-[10px] text-gray-500">Scan</span>
+            </a>
+            <a href="{% url 'users:history' %}"             class="flex flex-col items-center py-3 text-gray-500 hover:text-primary gap-0.5 transition">
+                <i class="fas fa-clock text-lg"></i>
+                <span class="text-[10px]">History</span>
+            </a>
+            <a href="{% url 'users:profile' %}"             class="flex flex-col items-center py-3 text-gray-500 hover:text-primary gap-0.5 transition">
+                <i class="fas fa-user text-lg"></i>
+                <span class="text-[10px]">Profile</span>
+            </a>
+        </div>
+    </nav>
+
+    <script>
+        /* ── User dropdown ── */
+        function toggleUserMenu() {
+            document.getElementById('userMenu').classList.toggle('hidden');
+        }
+        document.addEventListener('click', function (e) {
+            const menu = document.getElementById('userMenu');
+            const btn  = document.getElementById('userBtn');
+            if (!btn.contains(e.target) && !menu.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        /* ── Mobile hamburger ── */
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            const icon = document.getElementById('hamburgerIcon');
+            menu.classList.toggle('open');
+            icon.classList.toggle('fa-bars');
+            icon.classList.toggle('fa-times');
+        }
+    </script>
+</body>
+</html>

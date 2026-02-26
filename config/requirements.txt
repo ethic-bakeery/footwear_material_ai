@@ -1,0 +1,10 @@
+Django>=4.2
+python-dotenv
+
+# Optional but useful
+pillow
+numpy
+pandas
+scikit-learn
+opencv-python
+
